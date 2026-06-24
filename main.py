@@ -17,23 +17,36 @@ def print_results(name, waiting_times, stations, max_queue_lengths, actual_durat
 
 def main():
     """Entry point: configures and runs the simulation for all queue policies."""
-    random.seed(42)  # Fixed seed for reproducibility across policy comparisons
-    
-    # Simulation parameters
-    D = 1000  # duration (ticks)
-    A = 2     # avg ticks between arrivals
-    S = 12    # avg ticks per service; S >> 5*A ensures stations aren't overwhelmed
 
-    policies = {
-        "Option 1 - Single Queue":    SingleQueue(),    # one shared queue for all stations
-        "Option 2A - Round Robin":    RoundRobinQueue(), # rotate customers across stations
-        "Option 2B - Shortest Queue": ShortestQueue(),   # assign to shortest queue
-        "Option 2C - Random Queue":   RandomQueue(),     # assign to random queue
-    }
+    # 3 different parameter sets to test
+    parameter_sets = [
+        {"D": 1000, "A": 2, "S": 12,  "label": "Simulation 1 (S=12)"},
+        {"D": 1000, "A": 2, "S": 8, "label": "Simulation 2 (S=8)"},
+        {"D": 1000, "A": 2, "S": 16, "label": "Simulation 3 (S=16)"},
+    ]
 
-    for name, policy in policies.items():
-        waiting_times, stations, max_queue_lengths, actual_duration = run_simulation(D, A, S, policy)
-        print_results(name, waiting_times, stations, max_queue_lengths, actual_duration, D)
+    for params in parameter_sets:
+        random.seed(42)  # random seed for each simulation
+
+        print(f"\n{'='*50}")
+        print(f"{params['label']}")
+        print(f"{'='*50}")
+
+        # reinitialize policies for each simulation 
+        policies = {
+            "Option 1 - Single Queue":    SingleQueue(),
+            "Option 2A - Round Robin":    RoundRobinQueue(),
+            "Option 2B - Shortest Queue": ShortestQueue(),
+            "Option 2C - Random Queue":   RandomQueue(),
+        }
+
+        for name, policy in policies.items():
+            waiting_times, stations, max_queue_lengths, actual_duration = run_simulation(
+                params["D"], params["A"], params["S"], policy
+            )
+            print_results(name, waiting_times, stations, max_queue_lengths,
+                        actual_duration, params["D"])
+
 
 if __name__ == "__main__":
     main()
